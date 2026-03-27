@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENAM — Dashboard de Estudos</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #eeede9;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --accent: #185FA5;
+    --accent-bg: #E6F1FB;
+    --success: #0F6E56;
+    --danger: #A32D2D;
+    --warn: #854F0B;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #e8e7e3;
+      --text2: #a8a7a2;
+      --text3: #6e6d69;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --accent: #5599d4;
+      --accent-bg: #0c2a40;
+      --success: #1d9e75;
+      --danger: #E24B4A;
+      --warn: #EF9F27;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 1.5rem 1rem 4rem;
+  }
+  .container { max-width: 780px; margin: 0 auto; }
+
+  /* SETUP BANNER */
+  .setup-banner {
+    background: var(--bg);
+    border: 0.5px solid var(--border2);
+    border-left: 3px solid var(--warn);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .setup-banner h2 { font-size: 13px; font-weight: 500; color: var(--warn); margin-bottom: 8px; }
+  .setup-banner ol { padding-left: 1.1rem; font-size: 12px; color: var(--text2); line-height: 1.8; }
+  .setup-banner ol li { margin-bottom: 2px; }
+  .setup-banner code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    background: var(--bg2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+  .url-row { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+  .url-input {
+    flex: 1;
+    font-size: 12px;
+    padding: 7px 10px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg2);
+    color: var(--text);
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .url-input:focus { outline: none; border-color: var(--accent); }
+  .url-btn {
+    font-size: 12px;
+    padding: 7px 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .url-btn:hover { opacity: .88; }
+
+  /* SYNC STATUS */
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 1rem;
+    height: 20px;
+  }
+  .sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+  }
+  .sync-dot.ok { background: var(--success); }
+  .sync-dot.err { background: var(--danger); }
+  .sync-dot.spin { animation: pulse 1s infinite; background: var(--accent); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* HEADER */
+  h1 { font-size: 18px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: var(--text3); margin-bottom: 1.5rem; }
+
+  /* METRICS */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .metric { background: var(--bg2); border-radius: var(--radius); padding: .875rem 1rem; }
+  .metric-label { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .metric-value { font-size: 22px; font-weight: 500; color: var(--text); }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* NEXT ACTION */
+  .next-action {
+    border: 0.5px solid var(--border2);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: .875rem 1.125rem;
+    margin-bottom: 1.25rem;
+    background: var(--bg);
+  }
+  .next-action.done { border-left-color: var(--success); }
+  .na-label { font-size: 10px; font-weight: 500; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+  .next-action.done .na-label { color: var(--success); }
+  .na-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
+  .na-hint { font-size: 12px; color: var(--text2); line-height: 1.4; display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+
+  /* SECTIONS */
+  .section { border: 0.5px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 8px; overflow: hidden; background: var(--bg); }
+  .section-header { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; user-select: none; transition: background .15s; }
+  .section-header:hover { background: var(--bg2); }
+  .sec-weight { font-size: 11px; color: var(--text3); min-width: 38px; flex-shrink: 0; }
+  .sec-name { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+  .sec-progress { font-size: 11px; color: var(--text2); flex-shrink: 0; }
+  .sec-chevron { font-size: 10px; color: var(--text3); flex-shrink: 0; transition: transform .2s; }
+  .sec-chevron.open { transform: rotate(180deg); }
+  .progress-bar { height: 2px; background: var(--border); }
+  .progress-fill { height: 100%; background: var(--accent); transition: width .3s; }
+  .topics { display: none; padding: 4px 14px 12px; }
+  .topics.open { display: block; }
+  .topic-group-label { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin: 12px 0 4px; }
+  .topic-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 0.5px solid var(--border); }
+  .topic-item:last-child { border-bottom: none; }
+  input[type=checkbox] {
+    width: 15px; height: 15px; min-width: 15px;
+    border: 0.5px solid var(--border2);
+    border-radius: 3px; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+    background: transparent; margin-top: 1px; position: relative;
+  }
+  input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+  input[type=checkbox]:checked::after { content: '✓'; font-size: 9px; color: white; position: absolute; top: 1px; left: 2px; }
+  .topic-body { flex: 1; min-width: 0; }
+  .topic-name { font-size: 12px; color: var(--text); line-height: 1.4; }
+  .topic-name.done { color: var(--text3); text-decoration: line-through; }
+  .topic-hint { font-size: 11px; color: var(--text2); margin-top: 2px; line-height: 1.35; }
+
+  /* BADGES */
+  .badge { font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; white-space: nowrap; }
+  .badge-q { background: #FAECE7; color: #993C1D; }
+  .badge-j { background: #FAEEDA; color: #854F0B; }
+  .badge-t { background: #EAF3DE; color: #3B6D11; }
+  @media (prefers-color-scheme: dark) {
+    .badge-q { background: #4A1B0C; color: #F5C4B3; }
+    .badge-j { background: #412402; color: #FAC775; }
+    .badge-t { background: #173404; color: #C0DD97; }
+  }
+
+  /* FOOTER */
+  .footer { margin-top: 1.5rem; padding-top: .75rem; border-top: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .footer-label { font-size: 11px; color: var(--text3); }
+  .footer-actions { display: flex; gap: 12px; align-items: center; }
+  .link-btn { font-size: 11px; color: var(--accent); cursor: pointer; background: none; border: none; padding: 0; font-family: inherit; }
+  .link-btn:hover { opacity: .7; }
+  .danger-btn { font-size: 11px; color: var(--danger); cursor: pointer; background: none; border: none; padding: 0; font-family: inherit; }
+  .danger-btn:hover { opacity: .7; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>ENAM — Dashboard de Estudos</h1>
+  <p class="subtitle">Baseado na distribuição real de questões FGV 2024-2025 · Sincronizado com Google Sheets</p>
+  <div id="app"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// CONFIGURAÇÃO — cole aqui o URL do Apps Script
+// ─────────────────────────────────────────────
+const SCRIPT_URL = localStorage.getItem('enam-script-url') || '';
+
+// ─────────────────────────────────────────────
+// DADOS DO EDITAL
+// ─────────────────────────────────────────────
+const S=[
+  {id:'const',name:'Direito Constitucional',weight:18.25,nucleus:[
+    {id:'c1',name:'Direitos e Garantias Fundamentais (art. 5º)',method:'JURIS',hint:'Teses de repercussão geral STF: privacidade, interceptação telefônica, prova ilícita, liberdade de expressão, isonomia'},
+    {id:'c2',name:'Controle de Constitucionalidade',method:'JURIS',hint:'ADI, ADC, ADPF, ADO — efeitos, modulação, legitimados. Lê leading cases, não teoria'},
+    {id:'c3',name:'Poder Judiciário e competências (arts. 92-126)',method:'JURIS',hint:'Mapa de competências STF/STJ/TRF/JT — questões do tipo "quem julga X"'},
+    {id:'c4',name:'Processo Legislativo',method:'JURIS',hint:'Iniciativa reservada, medidas provisórias, emendas — vício de iniciativa e inconstitucionalidade formal'},
+    {id:'c5',name:'Administração Pública (art. 37)',method:'JURIS',hint:'Teto remuneratório, concurso público, nepotismo, acumulação de cargos — jurisprudência STF'},
+    {id:'c6',name:'Direitos Sociais (arts. 6º e 7º)',method:'JURIS',hint:'Direitos não regulamentados, negociação coletiva, vedações absolutas do art. 7º'},
+    {id:'c7',name:'Repartição de receitas tributárias (arts. 157-162)',method:'JURIS',hint:'IRRF pertencente ao estado/município; distribuição de ICMS — caiu duas vezes'},
+    {id:'c8',name:'Organização do Estado — Municípios e Intervenção Federal',method:'JURIS',hint:'Hipóteses de intervenção, ADI interventiva, competências municipais — lê CF diretamente'},
+  ],secondary:[
+    {id:'c9',name:'ADPF',method:'JURIS',hint:'Legitimados, subsidiariedade, objeto possível'},
+    {id:'c10',name:'Estado de Defesa e Sítio',method:'JURIS',hint:'Diferenças, prazos, competências'},
+    {id:'c11',name:'Medidas Provisórias',method:'JURIS',hint:'Requisitos, vedações, prazo, efeitos'},
+    {id:'c12',name:'Tribunais de Contas',method:'JURIS',hint:'Competências, natureza dos atos'},
+    {id:'c13',name:'Sistema Tributário — imunidades e ICMS',method:'JURIS',hint:'Imunidades, repartição, ICMS'},
+  ]},
+  {id:'civil',name:'Direito Civil',weight:15,nucleus:[
+    {id:'cv1',name:'Invalidade do Negócio Jurídico (arts. 166-184)',method:'TEORIA',hint:'Nulidade x anulabilidade, conversão, confirmação — lê sinopse, depois só questões'},
+    {id:'cv2',name:'Prescrição e Decadência',method:'TEORIA',hint:'Prazos especiais CC, renúncia à prescrição, causas de interrupção/suspensão'},
+    {id:'cv3',name:'Responsabilidade Civil',method:'TEORIA',hint:'Perda de uma chance, fato de outrem, dano moral presumido, teorias do nexo causal'},
+    {id:'cv4',name:'Usucapião e Aquisição da Propriedade',method:'JURIS',hint:'Modalidades: ordinária, extraordinária, especial urbana/rural, pro labore, pro família'},
+    {id:'cv5',name:'Regime de Bens e Direito de Família',method:'TEORIA',hint:'Comunhão parcial (o que entra e sai), separação obrigatória, pacto antenupcial, alimentos'},
+    {id:'cv6',name:'Sucessões — representação e renúncia',method:'TEORIA',hint:'Renúncia x exclusão, direito de representação, partilha com herdeiros necessários'},
+  ],secondary:[
+    {id:'cv7',name:'Desconsideração da PJ',method:'JURIS',hint:'Teoria maior e menor, grupos econômicos'},
+    {id:'cv8',name:'Doação',method:'JURIS',hint:'Modalidades, revogação, doação de bem imóvel'},
+    {id:'cv9',name:'Responsabilidade Civil — jurisprudência STJ',method:'JURIS',hint:'Vazamento de dados (não gera dano presumido), transporte aéreo, assédio em transporte público'},
+    {id:'cv10',name:'Contratos em geral',method:'JURIS',hint:'Boa-fé objetiva, supressio, exceptio non adimpleti'},
+    {id:'cv11',name:'Condomínio',method:'JURIS',hint:'Obras urgentes vs. voluptuárias, quórum'},
+  ]},
+  {id:'penal',name:'Direito Penal',weight:13.25,nucleus:[
+    {id:'p1',name:'Aplicação da pena (arts. 59-68)',method:'QUESTOES',hint:'Foca em reincidência, confissão x reincidência, dosimetria na prática — você já tem base'},
+    {id:'p2',name:'Erro de tipo e erro de proibição',method:'JURIS',hint:'Diferença prática, descriminantes putativas, legítima defesa putativa'},
+    {id:'p3',name:'Extinção da punibilidade e Prescrição',method:'QUESTOES',hint:'Retroativa, intercorrente, executória para reincidentes — resolve com artigos na mão'},
+    {id:'p4',name:'Crimes em espécie — núcleo FGV',method:'QUESTOES',hint:'Latrocínio, roubo com simulacro, estelionato x furto, peculato, corrupção, crimes sexuais contra vulnerável'},
+    {id:'p5',name:'Imputação objetiva',method:'JURIS',hint:'Teoria de Roxin: risco permitido, diminuição do risco, âmbito de proteção da norma'},
+  ],secondary:[
+    {id:'p6',name:'Extraterritorialidade',method:'JURIS',hint:'Princípios da defesa, nacionalidade, representação; condicionada x incondicionada'},
+    {id:'p7',name:'Concurso de crimes',method:'JURIS',hint:'Formal próprio e impróprio, crime continuado, prescrição no crime continuado'},
+    {id:'p8',name:'Desistência voluntária e arrependimento eficaz',method:'JURIS',hint:'Diferença prática, fórmula de Frank'},
+    {id:'p9',name:'Insignificância',method:'JURIS',hint:'4 vetores do STF, crimes que não admitem'},
+    {id:'p10',name:'Penas — multa e medida de segurança',method:'JURIS',hint:'Prescrição da multa, execução, medida de segurança (prazo máximo = pena máxima cominada)'},
+  ]},
+  {id:'procc',name:'Direito Processual Civil',weight:13,nucleus:[
+    {id:'pc1',name:'Competência (arts. 42-69)',method:'TEORIA',hint:'Conexão e continência, perpetuatio jurisdictionis, absoluta x relativa, foro do imóvel'},
+    {id:'pc2',name:'Intervenção de Terceiros (arts. 119-138)',method:'TEORIA',hint:'Assistência simples x litisconsorcial, denunciação à lide, desconsideração da PJ'},
+    {id:'pc3',name:'Sentença e Coisa Julgada (arts. 485-508)',method:'TEORIA',hint:'Material x formal, questão prejudicial, reexame necessário, ultra/citra/extra petita'},
+    {id:'pc4',name:'Recursos',method:'TEORIA',hint:'Pressupostos, deserção, apelação adesiva, embargos de declaração, agravo de instrumento'},
+    {id:'pc5',name:'Deveres das partes e honorários',method:'TEORIA',hint:'Juros sobre honorários (a partir do TJ), natureza alimentar, ato atentatório à dignidade da justiça'},
+  ],secondary:[
+    {id:'pc6',name:'Litisconsórcio',method:'TEORIA',hint:'Necessário x facultativo, unitário x simples, efeitos dos atos de um sobre os outros'},
+    {id:'pc7',name:'Tutela Provisória',method:'TEORIA',hint:'Urgência x evidência, antecedente (prazo 30 dias para ajuizar o principal)'},
+    {id:'pc8',name:'Cumprimento de Sentença',method:'TEORIA',hint:'Alimentos (desconto em folha, prazo, percentual máximo), cumprimento provisório'},
+    {id:'pc9',name:'Execução',method:'TEORIA',hint:'Fraude à execução (averbação, boa-fé do adquirente), embargos do devedor'},
+    {id:'pc10',name:'Impedimento e Suspeição',method:'TEORIA',hint:'Impedimento NUNCA preclui; suspeição pode ser renunciada'},
+    {id:'pc11',name:'Produção Antecipada de Prova',method:'TEORIA',hint:'Não gera prevenção do juízo, não há juízo de mérito sobre a prova'},
+  ]},
+  {id:'admin',name:'Direito Administrativo',weight:11.75,nucleus:[
+    {id:'a1',name:'Licitação — Lei 14.133/2021',method:'JURIS',hint:'Modalidades, diálogo competitivo, dispensa/inexigibilidade, programa de integridade, contratação integrada'},
+    {id:'a2',name:'Improbidade — Lei 8.429 + 14.230/2021',method:'JURIS',hint:'Dolo específico obrigatório, não retroage para culpa (STF), indisponibilidade vedada em solidariedade, prescrição 8 anos'},
+    {id:'a3',name:'Agências Reguladoras — Lei 13.848/2019',method:'JURIS',hint:'AIR (quando obrigatória/dispensável), consulta pública, mandato dos diretores, controle TCU'},
+    {id:'a4',name:'Agentes Públicos — jurisprudência',method:'JURIS',hint:'CNJ (complementar, não subsidiário), Lei de Abuso de Autoridade (aplica-se a magistrados), remoção por interesse público'},
+    {id:'a5',name:'Concurso Público — jurisprudência',method:'JURIS',hint:'Heteroidentificação, doença grave (não impede posse), inquérito em curso, tempo de serviço como desempate'},
+  ],secondary:[
+    {id:'a6',name:'Responsabilidade Civil do Estado',method:'TEORIA',hint:'Objetiva (ação) x subjetiva (omissão), excludentes, caso fortuito externo'},
+    {id:'a7',name:'Prescrição nas relações administrativas',method:'JURIS',hint:'5 anos como regra, imprescritibilidade do ressarcimento doloso ao erário'},
+    {id:'a8',name:'PAD — jurisprudência STJ',method:'JURIS',hint:'Controle judicial do mérito (possível em caso de desproporcionalidade manifesta), per relationem (possível)'},
+    {id:'a9',name:'Serviços Públicos — concessão',method:'JURIS',hint:'Transferência da concessão (art. 27 da Lei 8.987 é constitucional), princípio da continuidade'},
+  ]},
+  {id:'dh',name:'Direitos Humanos',weight:8.5,nucleus:[
+    {id:'dh1',name:'Sistema Interamericano — jurisprudência Corte IDH',method:'JURIS',hint:'Casos contra o Brasil (Nova Brasília, Acari, Honorato), CIDH vs. Corte IDH, sentenças definitivas e inapelável'},
+    {id:'dh2',name:'Controle de Convencionalidade',method:'JURIS',hint:'Quem faz: não só Judiciário — MP, Defensoria também. Plano interno e internacional'},
+    {id:'dh3',name:'STF em Direitos Humanos',method:'JURIS',hint:'Revista íntima, condução coercitiva (inconstitucional), prisão civil (só alimentos), audiência de custódia, homotransfobia'},
+    {id:'dh4',name:'Teoria Geral dos Direitos Humanos',method:'TEORIA',hint:'Universalismo x relativismo, características (universalidade, indivisibilidade, interdependência), dimensões'},
+  ],secondary:[
+    {id:'dh5',name:'Direitos dos Povos Indígenas',method:'JURIS',hint:'Convenção 169 OIT, consulta prévia livre e informada, autodeterminação'},
+    {id:'dh6',name:'Empresas e Direitos Humanos',method:'TEORIA',hint:'Princípios de Ruggie (proteger, respeitar, reparar), Pacto Global (soft law)'},
+    {id:'dh7',name:'Agenda 2030',method:'JURIS',hint:'ODS 16 (acesso à justiça), natureza de soft law, STF classifica julgamentos por ODS'},
+    {id:'dh8',name:'Direitos das Mulheres',method:'JURIS',hint:'Legítima defesa da honra (inconstitucional como tese no júri), remarcação TAF para gestante (constitucional)'},
+  ]},
+  {id:'emp',name:'Direito Empresarial',weight:5.5,nucleus:[
+    {id:'e1',name:'Recuperação Judicial e Falência — Lei 11.101',method:'TEORIA',hint:'Sujeitos, efeitos do processamento, classes de credores, CND (precisa de parcelamento), honorários na falência (extraconcursais)'},
+    {id:'e2',name:'Sociedade Limitada',method:'QUESTOES',hint:'Unipessoal é possível, retirada imotivada (se adota LSA supletivamente), apuração de haveres, dissolução parcial'},
+    {id:'e3',name:'Dissolução e morte do sócio',method:'QUESTOES',hint:'Morte não dissolve automaticamente — passa aos herdeiros ou sócio remanescente continua'},
+  ],secondary:[
+    {id:'e4',name:'Contratos mercantis',method:'JURIS',hint:'Factoring: faturizador assume o risco. Leasing: devolve diferença VRG + venda'},
+    {id:'e5',name:'Concessão comercial',method:'JURIS',hint:'Cláusula de raio (lícita), extensão do índice de fidelidade a acessórios (ilícita)'},
+    {id:'e6',name:'Nome empresarial',method:'JURIS',hint:'Proteção de âmbito estadual (junta comercial) — não nacional, não municipal'},
+  ]},
+  {id:'esp',name:'Legislação Especial e outros',weight:4.25,nucleus:[
+    {id:'es1',name:'Mandado de Segurança',method:'TEORIA',hint:'Reexame necessário (quando cabe), prazo 120 dias, vedação de honorários, medida liminar'},
+    {id:'es2',name:'Ação Popular e Ação Civil Pública',method:'TEORIA',hint:'MP tem legitimidade ativa subsidiária na popular; ACP — multa diária independe de requerimento'},
+    {id:'es3',name:'Juizados Especiais',method:'TEORIA',hint:'Competência absoluta, incidente de desconsideração é compatível, turmas recursais'},
+    {id:'es4',name:'Tributário — jurisprudência',method:'JURIS',hint:'Cemitério religioso (sem imunidade para IPTU), IR retido na fonte (estado/município), taxa combate incêndio (inconstitucional)'},
+    {id:'es5',name:'LGPD e Direito Digital',method:'TEORIA',hint:'Dado simples ≠ dado sensível; vazamento de dado simples não gera dano presumido (STJ)'},
+  ],secondary:[
+    {id:'es6',name:'Processual Penal — núcleo',method:'JURIS',hint:'Flagrante esperado x preparado, arquivamento (revisão interna no MP), prisão preventiva (elementos concretos)'},
+    {id:'es7',name:'Ética CNJ — Código de Ética da Magistratura',method:'TEORIA',hint:'Pode ser acionista/cotista sem controle; vedado criticar decisões fora dos autos'},
+    {id:'es8',name:'Criminologia básica',method:'TEORIA',hint:'Escola de Chicago, associação diferencial (aprendizagem social), anomia'},
+  ]},
+  {id:'hum',name:'Formação Humanística',weight:4.25,nucleus:[
+    {id:'h1',name:'Res. 60/2008 — Código de Ética da Magistratura',method:'TEORIA',hint:'Pode ser acionista sem controle; vedado criticar decisões fora dos autos; prudência = distância equivalente das partes'},
+    {id:'h2',name:'Res. 125/2010 — Tratamento consensual de conflitos',method:'TEORIA',hint:'CNJ organiza o programa (não STF); CEJUSCs; princípios da autocomposição'},
+    {id:'h3',name:'Res. 348/2020 — LGBTQIA+ em audiência de custódia',method:'TEORIA',hint:'Autodeclaração obrigatória; magistrado questiona preferência de local e fundamenta; registra nos sistemas'},
+    {id:'h4',name:'Res. 351/2020 — Assédio moral e sexual',method:'TEORIA',hint:'Aplica-se a estagiários e terceirizados; terceiros podem noticiar; comissão NÃO substitui PAD'},
+    {id:'h5',name:'Res. 395/2021 — Inovação e tecnologia',method:'TEORIA',hint:'Conceito de inovação; participação inclui magistrados e servidores; transparência cede à proteção de dados'},
+    {id:'h6',name:'Res. 615/2025 — Inteligência Artificial',method:'TEORIA',hint:'Vedado ranquear pessoas por comportamento; viés → suspensão/correção/eliminação; alto risco → governança prévia'},
+    {id:'h7',name:'Hermenêutica e Filosofia do Direito',method:'TEORIA',hint:'Equidade = régua de Lesbos (juizados e arbitragem); método tópico-problemático; fontes formais x materiais'},
+    {id:'h8',name:'Sociologia Jurídica',method:'JURIS',hint:'Racismo estrutural (processo histórico); Protocolo Raça CNJ; mediação como mecanismo legítimo; ODS 16'},
+  ],secondary:[
+    {id:'h9',name:'Princípios de Bangalore',method:'TEORIA',hint:'Vedação de atividade político-partidária; formação continuada não restrita a matérias jurídicas'},
+  ]},
+];
+
+// ─────────────────────────────────────────────
+// ESTADO
+// ─────────────────────────────────────────────
+let ck = new Set();
+let op = new Set();
+let syncUrl = localStorage.getItem('enam-script-url') || '';
+let syncStatus = 'idle'; // idle | loading | saving | ok | error
+let saveTimer = null;
+
+// ─────────────────────────────────────────────
+// SINCRONIZAÇÃO COM GOOGLE SHEETS
+// ─────────────────────────────────────────────
+async function loadFromCloud() {
+  if (!syncUrl) return false;
+  syncStatus = 'loading';
+  renderSyncBar();
+  try {
+    const res = await fetch(syncUrl + '?action=load', { redirect: 'follow' });
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      ck = new Set(data);
+      syncStatus = 'ok';
+      return true;
+    }
+  } catch (e) {
+    syncStatus = 'error';
+  }
+  renderSyncBar();
+  return false;
+}
+
+async function saveToCloud() {
+  if (!syncUrl) return;
+  syncStatus = 'saving';
+  renderSyncBar();
+  try {
+    const data = encodeURIComponent(JSON.stringify([...ck]));
+    await fetch(syncUrl + '?action=save&data=' + data, { redirect: 'follow' });
+    syncStatus = 'ok';
+  } catch (e) {
+    syncStatus = 'error';
+  }
+  renderSyncBar();
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToCloud, 800);
+}
+
+function renderSyncBar() {
+  const bar = document.getElementById('sync-bar');
+  if (!bar) return;
+  const msgs = {
+    idle: ['', 'Não configurado — progresso salvo localmente'],
+    loading: ['spin', 'Carregando progresso da nuvem...'],
+    saving: ['spin', 'Salvando...'],
+    ok: ['ok', 'Sincronizado com Google Sheets'],
+    error: ['err', 'Erro ao sincronizar — tente novamente'],
+  };
+  const [cls, txt] = msgs[syncStatus] || msgs.idle;
+  bar.innerHTML = `<span class="sync-dot ${cls}"></span><span>${txt}</span>`;
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function allT() { return S.flatMap(s => [...s.nucleus, ...s.secondary]); }
+
+function stats() {
+  const all = allT();
+  const done = all.filter(t => ck.has(t.id)).length;
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  const cmp = S.filter(s => [...s.nucleus, ...s.secondary].every(t => ck.has(t.id))).length;
+  return { done, total: all.length, pct, cmp };
+}
+
+function nx() {
+  for (const s of S) for (const t of s.nucleus) if (!ck.has(t.id)) return { s, t };
+  for (const s of S) for (const t of s.secondary) if (!ck.has(t.id)) return { s, t };
+  return null;
+}
+
+function badge(m) {
+  const B = {
+    QUESTOES: ['badge-q', 'Só questões'],
+    JURIS: ['badge-j', 'Juris + questões'],
+    TEORIA: ['badge-t', 'Teoria + questões'],
+  };
+  const [c, l] = B[m] || B.JURIS;
+  return `<span class="badge ${c}">${l}</span>`;
+}
+
+function trow(t) {
+  const d = ck.has(t.id);
+  return `<div class="topic-item">
+    <input type="checkbox" ${d ? 'checked' : ''} onchange="tog('${t.id}')">
+    <div class="topic-body">
+      <div class="topic-name${d ? ' done' : ''}">${t.name}</div>
+      <div class="topic-hint">${t.hint}</div>
+    </div>
+    ${badge(t.method)}
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render() {
+  const { done, total, pct, cmp } = stats();
+  const n = nx();
+
+  const setupHtml = !syncUrl ? `
+    <div class="setup-banner">
+      <h2>⚙ Configuração necessária — sincronização com Google Sheets</h2>
+      <ol>
+        <li>Abra o arquivo <strong>Code.gs</strong> recebido junto a este arquivo</li>
+        <li>Acesse <a href="https://sheets.new" target="_blank">sheets.new</a> para criar uma planilha vazia</li>
+        <li>Na planilha: clique em <strong>Extensões → Apps Script</strong></li>
+        <li>Apague o código existente, cole o conteúdo do <code>Code.gs</code> e salve</li>
+        <li>Clique em <strong>Implantar → Nova implantação</strong></li>
+        <li>Tipo: <strong>Aplicativo da web</strong> · Executar como: <strong>Eu</strong> · Acesso: <strong>Qualquer pessoa</strong></li>
+        <li>Clique em Implantar, autorize e copie o URL gerado</li>
+        <li>Cole o URL abaixo e clique em Salvar</li>
+      </ol>
+      <div class="url-row">
+        <input class="url-input" type="text" id="url-input" placeholder="https://script.google.com/macros/s/.../exec">
+        <button class="url-btn" onclick="saveUrl()">Salvar URL</button>
+      </div>
+    </div>` : '';
+
+  const naHtml = n
+    ? `<div class="next-action">
+        <div class="na-label">Próxima ação — ${n.s.name}</div>
+        <div class="na-title">${n.t.name}</div>
+        <div class="na-hint">${badge(n.t.method)}<span>${n.t.hint}</span></div>
+      </div>`
+    : `<div class="next-action done">
+        <div class="na-label">Tudo concluído</div>
+        <div class="na-title">Você estudou todos os tópicos do edital enxugado.</div>
+      </div>`;
+
+  const sectionsHtml = S.map(s => {
+    const all = [...s.nucleus, ...s.secondary];
+    const d = all.filter(t => ck.has(t.id)).length;
+    const p = Math.round(d / all.length * 100);
+    const io = op.has(s.id);
+    return `<div class="section">
+      <div class="section-header" onclick="togSub('${s.id}')">
+        <span class="sec-weight">${s.weight}%</span>
+        <span class="sec-name">${s.name}</span>
+        <span class="sec-progress">${d}/${all.length}</span>
+        <span class="sec-chevron${io ? ' open' : ''}">&#9660;</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>
+      <div class="topics${io ? ' open' : ''}">
+        <div class="topic-group-label">Núcleo obrigatório</div>
+        ${s.nucleus.map(trow).join('')}
+        ${s.secondary.length ? `<div class="topic-group-label">Secundário</div>${s.secondary.map(trow).join('')}` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML = `
+    ${setupHtml}
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Concluído</div><div class="metric-value">${pct}%</div><div class="metric-sub">do total de tópicos</div></div>
+      <div class="metric"><div class="metric-label">Tópicos</div><div class="metric-value">${done}</div><div class="metric-sub">de ${total} estudados</div></div>
+      <div class="metric"><div class="metric-label">Matérias completas</div><div class="metric-value">${cmp}</div><div class="metric-sub">de ${S.length}</div></div>
+    </div>
+    <div class="sync-bar" id="sync-bar"></div>
+    ${naHtml}
+    ${sectionsHtml}
+    <div class="footer">
+      <span class="footer-label">ENAM 2026.1 · FGV</span>
+      <div class="footer-actions">
+        ${syncUrl ? `<button class="link-btn" onclick="changeUrl()">Alterar URL</button>` : ''}
+        <button class="danger-btn" onclick="rst()">Limpar progresso</button>
+      </div>
+    </div>`;
+
+  renderSyncBar();
+}
+
+// ─────────────────────────────────────────────
+// AÇÕES
+// ─────────────────────────────────────────────
+function tog(id) {
+  ck.has(id) ? ck.delete(id) : ck.add(id);
+  scheduleSave();
+  render();
+}
+
+function togSub(id) {
+  op.has(id) ? op.delete(id) : op.add(id);
+  render();
+}
+
+function saveUrl() {
+  const input = document.getElementById('url-input');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val.startsWith('https://script.google.com')) {
+    alert('URL inválido. Deve começar com https://script.google.com');
+    return;
+  }
+  syncUrl = val;
+  localStorage.setItem('enam-script-url', val);
+  loadFromCloud().then(() => render());
+}
+
+function changeUrl() {
+  const novo = prompt('Cole o novo URL do Apps Script:', syncUrl);
+  if (novo && novo.trim().startsWith('https://script.google.com')) {
+    syncUrl = novo.trim();
+    localStorage.setItem('enam-script-url', syncUrl);
+    loadFromCloud().then(() => render());
+  }
+}
+
+async function rst() {
+  if (!confirm('Limpar todo o progresso salvo?')) return;
+  ck.clear();
+  await saveToCloud();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// INICIALIZAÇÃO
+// ─────────────────────────────────────────────
+async function init() {
+  for (const s of S) {
+    if (s.nucleus.some(t => !ck.has(t.id))) { op.add(s.id); break; }
+  }
+  render();
+  if (syncUrl) {
+    const ok = await loadFromCloud();
+    if (ok) render();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
